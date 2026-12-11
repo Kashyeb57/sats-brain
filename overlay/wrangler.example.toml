@@ -1,0 +1,10 @@
+# Example only. No account identifiers, secrets, routes or deployment are included.
+name = "sats-brain-overlay-example"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+# Supply a compatible Worker yourself; this placeholder is not an active binding.
+[[services]]
+binding = "MARKET"
+service = "your-market-data-worker"

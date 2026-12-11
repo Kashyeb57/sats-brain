@@ -1,0 +1,22 @@
+name: Test chart overlay
+
+on:
+  push:
+    paths: ['overlay/**', '.github/workflows/overlay-tests.yml']
+  pull_request:
+    paths: ['overlay/**', '.github/workflows/overlay-tests.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test overlay/sats.test.mjs overlay/worker.test.mjs

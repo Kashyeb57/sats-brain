@@ -1,0 +1,32 @@
+name: Research tests
+
+on:
+  push:
+    paths: ['brain/**', '.github/workflows/research-tests.yml', '.github/workflows/observe.yml']
+  pull_request:
+    paths: ['brain/**', '.github/workflows/research-tests.yml', '.github/workflows/observe.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+          cache-dependency-path: |
+            brain/requirements.txt
+            brain/requirements-github.txt
+      - name: Install research dependencies
+        run: python -m pip install -r brain/requirements-github.txt
+      - name: Test research and observation contracts
+        working-directory: brain
+        run: python -m unittest discover -s tests -v

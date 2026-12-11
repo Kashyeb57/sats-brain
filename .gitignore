@@ -1,0 +1,44 @@
+# Local research data, models and credentials
+**/runtime/
+**/.env
+**/.env.*
+**/.dev.vars*
+**/.keys.json
+*.key
+*.pem
+*.p12
+*.pfx
+**/secrets.env
+**/.wrangler/
+**/wrangler.toml
+
+# Python / Node output
+**/.venv/
+**/venv/
+**/__pycache__/
+*.py[cod]
+**/node_modules/
+**/.pytest_cache/
+**/.mypy_cache/
+**/coverage/
+**/dist/
+**/build/
+
+# Private agent notes / local tooling
+.handoff/
+.claude/
+.codex/
+.openai/
+.gemini/
+.agent/
+.agents/
+.gitnexus/
+graphify-out/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+HANDOFF*.md
+DESIGN_HANDOFF.md
+.github/copilot-instructions.md
+.DS_Store
+Thumbs.db

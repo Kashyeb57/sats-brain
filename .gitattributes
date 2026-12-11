@@ -1,0 +1,2 @@
+# Preserve release bytes so SOURCE_MANIFEST hashes match GitHub and fresh checkouts.
+* -text whitespace=trailing-space,space-before-tab,cr-at-eol
