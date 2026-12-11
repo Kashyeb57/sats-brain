@@ -36,6 +36,7 @@ arm of the Python experiment above. Overlay marks are not the learned model's fo
 | --- | --- |
 | [`brain/`](brain/) | Python indicator, shared simulator, simple/fly readouts, frozen observation runner and tests |
 | [`overlay/`](overlay/) | JavaScript SATS + SuperSmoother indicator, chart payload adapter, Worker and tests |
+| [`pine/`](pine/) | TradingView Pine v6 SS5 selectable smoother and US1 Ultimate-primary scripts |
 | [`examples/`](examples/) | Curated historical report used by the existing dashboard |
 | [`.github/workflows/`](.github/workflows/) | Research checks and an opt-in observation workflow |
 
@@ -72,6 +73,11 @@ node --test overlay/sats.test.mjs overlay/worker.test.mjs
 
 See [overlay/README.md](overlay/README.md) for the indicator API, archived reference fixture and Worker
 integration. Running tests makes no broker calls and does not deploy a Worker.
+
+For TradingView, use the [SS5 and US1 source files and setup notes](pine/README.md). SS5 defaults to
+SuperSmoother and lets the user select Ultimate Smoother as the primary slope filter. US1 uses Ultimate
+Smoother as its primary filter. These scripts are separate from the JavaScript overlay's Ultimate twin
+annotation and the Python learned-filter experiment; sharing a repository does not establish parity.
 
 ## Connection to the website
 

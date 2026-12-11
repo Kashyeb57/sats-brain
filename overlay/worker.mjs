@@ -18,6 +18,14 @@ function reply(origin, status, body, cacheControl = 'no-store') {
   return new Response(JSON.stringify(body), { status, headers });
 }
 
+function validBars(bars) {
+  return Array.isArray(bars) && bars.every((bar, i) => bar !== null && typeof bar === 'object' && !Array.isArray(bar) &&
+    Number.isSafeInteger(bar.time) && bar.time >= 0 && (i === 0 || bar.time > bars[i - 1].time) &&
+    ['open', 'high', 'low', 'close'].every(field => Number.isFinite(bar[field]) && bar[field] > 0) &&
+    Number.isFinite(bar.volume) && bar.volume >= 0 &&
+    bar.high >= Math.max(bar.open, bar.close) && bar.low <= Math.min(bar.open, bar.close));
+}
+
 export async function handle(request, env, ctx, nowSec = Date.now() / 1000) {
   const url = new URL(request.url);
   const origin = request.headers.get('Origin') || '';
@@ -26,8 +34,8 @@ export async function handle(request, env, ctx, nowSec = Date.now() / 1000) {
   const tf = url.searchParams.get('tf') || '';
   const want = Number(url.searchParams.get('last')) || 0;
   if (!SYMBOL_RE.test(symbol)) return reply(origin, 400, { error: 'Bad symbol' });
+  if (!Object.hasOwn(TF_SEC, tf)) return reply(origin, 400, { error: 'Bad timeframe' });
   const gran = TF_SEC[tf];
-  if (!gran) return reply(origin, 400, { error: 'Bad timeframe' });
 
   // One calculation per symbol, timeframe and closed bar, shared by all visitors.
   const cache = globalThis.caches && globalThis.caches.default;
@@ -44,8 +52,12 @@ export async function handle(request, env, ctx, nowSec = Date.now() / 1000) {
     headers: { Origin: 'https://joyebkashyeb.com.np' },
   }));
   if (!res.ok) return reply(origin, 502, { error: 'No market data' });
-  const { bars } = await res.json();
-  const closed = (bars || []).filter((b) => b.time + gran <= nowSec);
+  let payload;
+  try { payload = await res.json(); }
+  catch { return reply(origin, 502, { error: 'Invalid market data' }); }
+  const bars = payload?.bars;
+  if (!validBars(bars)) return reply(origin, 502, { error: 'Invalid market data' });
+  const closed = bars.filter((b) => b.time + gran <= nowSec);
   if (!closed.length) return reply(origin, 200, { line: [], lower: [], markers: [], status: { text: 'no closed bars', tone: '' }, last: 0 });
 
   const last = closed[closed.length - 1].time;

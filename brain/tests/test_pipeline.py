@@ -1,5 +1,10 @@
+import json
+import os
+import subprocess
+import sys
 import unittest
 from datetime import datetime, timezone
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -18,6 +23,40 @@ def fixture():
 
 
 class PipelineTests(unittest.TestCase):
+    def test_cleaned_csv_is_stable_across_processes(self):
+        script = """
+import json
+import pandas as pd
+from joyeb_brain.data import clean_bars
+from joyeb_brain.sats_learning import evaluate_learning
+
+rows = pd.DataFrame({
+    'time': ['2026-09-24T17:15:00Z', '2026-09-24T17:30:00Z',
+             '2026-09-25T17:15:00Z', '2026-09-25T17:30:00Z'],
+    'open': [100., 101., 102., 103.], 'high': [102., 103., 104., 105.],
+    'low': [99., 100., 101., 102.], 'close': [101., 102., 103., 104.],
+    'volume': [10., 20., 30., 40.]})
+results = []
+for columns in (list(rows.columns), list(reversed(rows.columns))):
+    cleaned = clean_bars(rows[columns], now='2026-09-25T18:00:00Z', require_offset=True)
+    report, _ = evaluate_learning(cleaned, end='2026-09-25T18:00:00Z')
+    results.append({'csv': cleaned.to_csv(index=False),
+                    'training_hash': report['training']['data_sha256'],
+                    'model_id': report['model_id']})
+print(json.dumps(results))
+"""
+        results = []
+        for seed in ("1", "2"):
+            process = subprocess.run([sys.executable, "-B", "-c", script],
+                                     cwd=Path(__file__).resolve().parents[1],
+                                     env={**os.environ, "PYTHONHASHSEED": seed},
+                                     check=True, capture_output=True, text=True, timeout=30)
+            results.append(json.loads(process.stdout))
+        self.assertEqual(results[0], results[1])
+        for original, reordered in results:
+            self.assertEqual(original, reordered)
+            self.assertEqual(original["csv"].splitlines()[0], "time,open,high,low,close,volume")
+
     def test_incomplete_bar_is_excluded(self):
         bars = clean_bars(fixture(), now="2025-01-06T15:07:00Z")
         self.assertEqual(len(bars), 2)

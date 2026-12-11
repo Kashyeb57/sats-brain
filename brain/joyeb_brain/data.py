@@ -128,10 +128,10 @@ def clean_bars(frame, now=None, settle_seconds=0, strict=True, require_offset=Fa
     individual invalid bars instead of rejecting the whole download; training and
     import stay strict. require_offset: text timestamps must carry Z or an offset.
     """
-    required = {"time", "open", "high", "low", "close", "volume"}
-    if not required.issubset(frame.columns):
+    required = ["time", "open", "high", "low", "close", "volume"]
+    if not set(required).issubset(frame.columns):
         raise ValueError("Bars need time, open, high, low, close, volume columns")
-    frame = frame[list(required)].copy()
+    frame = frame[required].copy()
     if pd.api.types.is_numeric_dtype(frame.time):
         frame["time"] = pd.to_datetime(frame.time, unit="s", utc=True)
     else:

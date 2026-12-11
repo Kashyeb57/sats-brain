@@ -54,6 +54,11 @@ Its `MARKET` service binding must supply a successful JSON response of this shap
 
 The source retains the original public website domain and localhost origin allowlist, plus the original market request URL. That request is made through `env.MARKET.fetch`, not a global network fetch. An independent integration must deliberately adapt those public origin/URL assumptions and provide its own compatible data service. CORS controls browser access; it is not authentication or authorization for a data provider.
 
+Upstream bars must have strictly increasing, unique, nonnegative integer timestamps, finite positive
+OHLC prices with coherent high/low bounds, and finite nonnegative volume. Empty history and zero-volume
+bars are allowed. Invalid JSON, missing bars or malformed rows return 502 with `no-store` before any
+calculation or cache write. Unsupported timeframes return 400.
+
 Finished calculations are cached at the edge for five minutes; a result behind the requested `last` bar is cached for three seconds. Browser responses use one minute for a finished answer and `no-store` while behind. The Worker restores those browser headers on cache hits.
 
 `wrangler.example.toml` documents the binding using a placeholder service name. It contains no account or zone identifiers, credentials, custom routes or production deployment settings. No actual Wrangler configuration or cache state is included. The market-data Worker, chart rendering client and broker integrations are outside this directory.
@@ -70,4 +75,6 @@ The preserved `sats.mjs` header identifies SATS (Self-Aware Trend System) v1.12.
 
 The original SATS TradingView publication is open source; TradingView specifies MPL 2.0 by default when no alternative is stated. `sats.mjs` carries that file-level license and attribution. The root MIT license covers original additions outside separately governed files. See [NOTICE.md](../NOTICE.md) for the publication link, version/provenance limits, Ehlers method credits and full license scope.
 
-Only license notices, stale confidentiality comments and the fixture/parity description were updated for this public export. Runtime formulas, imports and test assertions were preserved. The fixture bytes were preserved.
+The initial export preserved runtime formulas and fixture bytes. The subsequent input-validation fix
+hardens the Worker boundary without changing indicator formulas. The newer [Pine SS5/US1 scripts](../pine/README.md)
+are provided separately; the JavaScript overlay retains its SuperSmoother primary filter and Ultimate twin annotation.

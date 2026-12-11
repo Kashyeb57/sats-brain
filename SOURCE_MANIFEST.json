@@ -8,7 +8,10 @@
     "Documentation and license notices for standalone distribution",
     "Standalone MU contract test names the separate website interface",
     "New repository checks and disabled-by-default observation workflow",
-    "Sanitized example overlay configuration"
+    "Sanitized example overlay configuration",
+    "Canonical OHLCV column order stabilizes training CSV hashes across processes",
+    "Reject malformed overlay data and inherited timeframe keys before calculation or caching",
+    "Publish Pine v6 SS5 selectable-primary and US1 Ultimate-primary source with MPL notices"
   ],
   "files": [
     {
@@ -42,11 +45,11 @@
     },
     {
       "path": "NOTICE.md",
-      "sha256": "297725e69e1080c96598585b8bc360535e8cc84c200d4ed3c91e9cf2a3d91bcb"
+      "sha256": "077de2b4a4c66e557fbb5dd64498137f8dc1ad23f63fdc5e0f27595d575b82a6"
     },
     {
       "path": "README.md",
-      "sha256": "7be03ec8abc1681f4f4d38532e2f8a469b542f1d5fc4cf577e1e844399131766"
+      "sha256": "f5db7b4b99e363e485727027a14b99e918b2da82de4101bcb81a4e789c5f6293"
     },
     {
       "path": "brain/.gitignore",
@@ -134,10 +137,10 @@
     },
     {
       "path": "brain/joyeb_brain/data.py",
-      "sha256": "d72db91108d7aab5ad69d0171f330e35bb2ec5500cd6db715abfd47921bffd4e",
+      "sha256": "593ef14c2573db7d50d3135843173bc5c6e23a56dc7c1371df3e28b47ec1de4b",
       "source": "website:brain/joyeb_brain/data.py",
       "source_sha256": "d72db91108d7aab5ad69d0171f330e35bb2ec5500cd6db715abfd47921bffd4e",
-      "unchanged": true
+      "unchanged": false
     },
     {
       "path": "brain/joyeb_brain/deployment.py",
@@ -218,10 +221,10 @@
     },
     {
       "path": "brain/tests/test_pipeline.py",
-      "sha256": "2c2db40a5e5020f4564a50f3e20d19fd99af5e0fb2d58a2bc6487b5f8da9a9a7",
+      "sha256": "341ec0d09bb474cabce2283efc039f32c4ff0eb1ad239447ea63378722142e47",
       "source": "website:brain/tests/test_pipeline.py",
       "source_sha256": "2c2db40a5e5020f4564a50f3e20d19fd99af5e0fb2d58a2bc6487b5f8da9a9a7",
-      "unchanged": true
+      "unchanged": false
     },
     {
       "path": "brain/tests/test_runtime_contract.py",
@@ -278,7 +281,7 @@
     },
     {
       "path": "overlay/README.md",
-      "sha256": "a5e460fa191404bbcf0becd20d0dcf3782889a15d491adf12cd14dd5dad7a063"
+      "sha256": "6292a200e35e84ae012340ee07c986167387caf21b05e52d178879757647d570"
     },
     {
       "path": "overlay/fixtures/sats-reference.json",
@@ -310,21 +313,39 @@
     },
     {
       "path": "overlay/worker.mjs",
-      "sha256": "7f396023c45ab0b3f934866c68893d0e6b5f704710df7e2b9be26e66089a22a4",
+      "sha256": "bbba2ae78ea9ca9c1c2bee2d7e209d9ee8e7eda69828fe30162268d600315114",
       "source": "overlay-worker:worker.mjs",
       "source_sha256": "f3181fd4e85911ec524dcbeb7ecf98d689c5adb450073483e75e047494aa9c22",
       "unchanged": false
     },
     {
       "path": "overlay/worker.test.mjs",
-      "sha256": "8521ef484e906298d95ea892b2bc139feb394670ea68f351b871ffc553b132ff",
+      "sha256": "e2c589f560626a2ca59a79271c12b70f0fb2bb46a5d63a82b5454ef76dd87cb1",
       "source": "overlay-worker:worker.test.mjs",
       "source_sha256": "8521ef484e906298d95ea892b2bc139feb394670ea68f351b871ffc553b132ff",
-      "unchanged": true
+      "unchanged": false
     },
     {
       "path": "overlay/wrangler.example.toml",
       "sha256": "112b25bc60b3680338dd34e75e06f63562c2abc41a73849b09918c6ded0e0a30"
+    },
+    {
+      "path": "pine/README.md",
+      "sha256": "c7487a6f4c89338271d5338cb7bec465bd07eab19909195c354d95a3da2c6a27"
+    },
+    {
+      "path": "pine/sats_supersmoother.pine",
+      "source": "Owner-authorized Indicator Lab Pine adaptation, November 10, 2026",
+      "source_sha256": "c2daa9884fc08f0e11d3412c7ba828bed936d950e5b4678dc5bc25e2fa2a2388",
+      "sha256": "1d94df81a5a497b814b9b1cb5b4ce2cb13eac1405908ed907d7a8ed850577d23",
+      "unchanged": false
+    },
+    {
+      "path": "pine/sats_ultimate_smoother.pine",
+      "source": "Owner-authorized Indicator Lab Pine adaptation, November 10, 2026",
+      "source_sha256": "c8fa35ef402da80270fa0a4deab0daa69917f5b310babfad72211d4e38c549b1",
+      "sha256": "0362c8c8bcae99138bd24e6b57574b53f1625c6435cde542f2fd70f040f4262e",
+      "unchanged": false
     }
   ]
 }

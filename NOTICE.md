@@ -10,13 +10,14 @@ market datasets, connectome datasets or reference publications.
 - Author: Willy / WillyAlgoTrader.
 - Source version identified by the supplied Pine source: v1.12.0.
 - Original publication: [Self-Aware Trend System](https://www.tradingview.com/script/sXFWVpmg-Self-Aware-Trend-System-WillyAlgoTrader/).
-- Covered adaptations in this repository: `brain/joyeb_brain/sats.py` and `overlay/sats.mjs`.
+- Covered adaptations in this repository: `brain/joyeb_brain/sats.py`, `overlay/sats.mjs`,
+  `pine/sats_supersmoother.pine` and `pine/sats_ultimate_smoother.pine`.
 - License for these files: [Mozilla Public License 2.0](LICENSES/MPL-2.0.txt).
 
 The original publication is marked open source. [TradingView's publishing documentation](https://www.tradingview.com/pine-script-docs/writing/publishing/#open)
 specifies MPL 2.0 as the default for open-source scripts unless the source specifies an alternative.
 The supplied v1.12.0 source identifies WillyAlgoTrader and contains no alternative license notice.
-The two adapted source files therefore retain SATS attribution and are distributed under MPL 2.0,
+The adapted source files therefore retain SATS attribution and are distributed under MPL 2.0,
 including the local changes within those files. Retain their notices and provide the source of modified
 covered files when distributing them under the MPL's terms.
 
@@ -24,6 +25,11 @@ The Python adaptation supplies causal indicator values for the research engine. 
 adaptation additionally follows the supplied `SATS + SuperSmoother Filter` v1.12.0-ss4 modification,
 including signal timing, day-start handling, display levels and an Ultimate Smoother comparison.
 These are adaptations, not an official WillyAlgoTrader release or an endorsement by the original author.
+
+The Pine v6 scripts preserve Joyeb Kashyeb's v1.12.0-ss5 and v1.12.0-us1 adaptations dated November 10,
+2026. SS5 offers a selectable primary slope filter; US1 uses Ultimate Smoother as primary. Their formulas
+and settings were copied unchanged, with file-level license notices added. They do not replace the
+JavaScript ss4-derived implementation or certify agreement with the Python research model.
 
 The current upstream publication has evolved beyond v1.12.0. This release does not certify byte-for-byte
 identity with a historical TradingView source revision or numerical parity with the Pine runtime.
@@ -34,7 +40,7 @@ The overlay credits John Ehlers' two-pole SuperSmoother and Ultimate Smoother me
 Smoother source comment references the April 2024 issue of Technical Analysis of Stocks & Commodities;
 see [the magazine's accompanying Traders' Tips](https://traders.com/Documentation/FEEDbk_docs/2024/04/TradersTips.html).
 
-The JavaScript file contains numerical implementations of these filters. This repository does not
+The JavaScript and Pine files contain numerical implementations of these filters. This repository does not
 redistribute the magazine article or its EasyLanguage listing, and it does not claim that Ehlers'
 publications or source listings are MIT licensed or public domain. Method attribution does not grant
 rights to separately copyrighted publications. The SATS adaptation containing these calculations is

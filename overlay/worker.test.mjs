@@ -67,3 +67,80 @@ test('bad requests and other websites', async () => {
   assert.equal((await call('symbol=MU&tf=3Min', env(), lastT + 1000, 'https://evil.example')).headers.get('Access-Control-Allow-Origin'), null);
   assert.equal((await handle(new Request(`${SITE}/_x/other`), env(), null)).status, 404);
 });
+
+test('prototype property names are not supported timeframes', async () => {
+  let fetched = false;
+  const upstream = { MARKET: { fetch: async () => { fetched = true; throw new Error('unexpected fetch'); } } };
+  for (const tf of ['constructor', 'toString', '__proto__']) {
+    const r = await call(`symbol=MU&tf=${tf}`, upstream);
+    assert.equal(r.status, 400, tf);
+    assert.equal(r.headers.get('Cache-Control'), 'no-store');
+  }
+  assert.equal(fetched, false);
+});
+
+test('malformed market bars fail before filtering or calculation', async () => {
+  const first = bars[0];
+  const cases = [
+    ['missing close', [{...first, close: undefined}]],
+    ['non-array bars', {}], ['null bars', null], ['missing bars', undefined],
+    ['null bar', [null]], ['array bar', [[]]], ['primitive bar', [1]],
+    ['reversed bars', bars.slice().reverse()], ['duplicate times', [first, first]],
+    ['negative time', [{...first, time: -1}]], ['fractional time', [{...first, time: first.time + .5}]],
+    ['string time', [{...first, time: String(first.time)}]],
+    ['unsafe integer time', [{...first, time: Number.MAX_SAFE_INTEGER + 1}]],
+    ['zero price', [{...first, close: 0}]], ['negative price', [{...first, low: -1}]],
+    ['negative volume', [{...first, volume: -1}]],
+    ['high below open or close', [{...first, high: Math.min(first.open, first.close) - 1}]],
+    ['low above open or close', [{...first, low: Math.max(first.open, first.close) + 1}]],
+    ['malformed future bar', [...bars, {...bars.at(-1), time: lastT + 10000, close: null}]],
+  ];
+  for (const field of ['time', 'open', 'high', 'low', 'close', 'volume']) {
+    for (const value of [null, NaN, Infinity, -Infinity, '100', true]) {
+      cases.push([`${field}=${String(value)}`, [{...first, [field]: value}]]);
+    }
+  }
+  for (const [name, input] of cases) {
+    // Direct JSON-result mock also exercises non-finite numbers before wire encoding.
+    const upstream = { MARKET: { fetch: async () => ({ok: true, json: async () => ({bars: input})}) } };
+    const r = await call('symbol=MU&tf=3Min', upstream);
+    assert.equal(r.status, 502, name);
+    assert.equal(r.headers.get('Cache-Control'), 'no-store', name);
+    assert.deepEqual(await r.json(), {error: 'Invalid market data'}, name);
+  }
+});
+
+test('invalid market responses never populate the shared cache', async () => {
+  let writes = 0;
+  const waits = [];
+  globalThis.caches = {default: {match: async () => undefined, put: async () => { writes++; }}};
+  try {
+    for (const input of [bars.map(({close, ...bar}) => bar), bars.slice().reverse(), [...bars, bars.at(-1)]]) {
+      const r = await handle(get('symbol=MU&tf=3Min'), env(input), {waitUntil: p => waits.push(p)}, lastT + 1000);
+      await Promise.all(waits);
+      assert.equal(writes, 0, 'malformed drawings must not be cached');
+      assert.equal(r.status, 502);
+    }
+  } finally { delete globalThis.caches; }
+});
+
+test('invalid JSON and response envelopes fail as upstream data errors', async () => {
+  for (const text of ['not JSON', 'null', '[]', '{}', '{"bars":null}']) {
+    const upstream = { MARKET: { fetch: async () => new Response(text) } };
+    const r = await call('symbol=MU&tf=3Min', upstream);
+    assert.equal(r.status, 502, text);
+    assert.equal(r.headers.get('Cache-Control'), 'no-store');
+  }
+});
+
+test('empty history and zero-volume flat bars remain legitimate input', async () => {
+  const empty = await call('symbol=MU&tf=3Min', env([]));
+  assert.equal(empty.status, 200);
+  assert.equal((await empty.json()).status.text, 'no closed bars');
+  const input = bars.map(bar => ({time: bar.time, open: 100, high: 100, low: 100, close: 100, volume: 0}));
+  const r = await call('symbol=MU&tf=3Min', env(input));
+  const j = await r.json();
+  assert.equal(r.status, 200);
+  assert.equal(j.last, lastT);
+  assert.ok(j.line.length > 0 && j.line.every(point => Number.isFinite(point.value)));
+});
